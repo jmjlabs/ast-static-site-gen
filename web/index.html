@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ast-static-site-gen — Markdown AST &amp; Layout Template Compiler | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 2 — Parsers &amp; Compilers (Java 25 + TeaVM)</div>
+      <h1>ast-static-site-gen</h1>
+      <p class="subtitle">Static site compiler extracting YAML frontmatter, building a CommonMark-subset block/inline AST (tables, TOC slugs, XSS link sanitization), rendering Mustache templates, and emitting RSS/sitemaps in TeaVM Java.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting TeaVM Java Runtime...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Markdown + Frontmatter &amp; Layout Template</span>
+        <span>SSG Pipeline</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-preset="article">Technical Article + Table</button>
+        <button type="button" data-preset="xss">XSS Link &amp; HTML Escape Guard</button>
+        <button type="button" data-preset="ast">View Block AST</button>
+        <button type="button" data-preset="feeds">View Sitemap + RSS XML</button>
+      </div>
+
+      <div class="field-group">
+        <label for="viewSelect">Compiler Output Artifact</label>
+        <select id="viewSelect">
+          <option value="html" selected>Compiled HTML5 Page</option>
+          <option value="ast">Parsed Markdown Block AST</option>
+          <option value="feeds">Generated sitemap.xml &amp; feed.xml</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="mdInput">Markdown Document With YAML Frontmatter</label>
+        <textarea id="mdInput" style="min-height: 180px;">---
+title: Polyglot Systems Architecture
+date: 2026-12-22
+slug: polyglot-architecture
+tags: [java-25, go-1.27, compilers]
+---
+# Core Principles
+
+Designing **deterministic** parsers and `wire-level` protocol servers.
+
+| Runtime | Domain |
+| --- | --- |
+| Go 1.27 | Networking |
+| Java 25 | Parsers &amp; AST |</textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="tplInput">HTML Layout Template ({{escaped}}, {{{raw}}}, {{#if}}, {{#each}})</label>
+        <textarea id="tplInput" style="min-height: 110px;">&lt;article data-slug="{{slug}}"&gt;
+  &lt;h1&gt;{{title}}&lt;/h1&gt;
+  {{#if date}}&lt;p class="meta"&gt;Published {{date}}&lt;/p&gt;{{/if}}
+  &lt;div class="tags"&gt;{{#each tags}}&lt;span&gt;#{{this}} &lt;/span&gt;{{/each}}&lt;/div&gt;
+  &lt;nav&gt;{{{toc_html}}}&lt;/nav&gt;
+  &lt;section&gt;{{{content}}}&lt;/section&gt;
+&lt;/article&gt;</textarea>
+      </div>
+
+      <button id="buildBtn" type="button" class="btn-primary">Compile Page &amp; Feeds via TeaVM Java</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Compiled Artifact Output</span>
+        <span id="slugBadge">Idle</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for TeaVM AOT Java runtime...</div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Page Slug</div>
+          <div id="mSlug" class="metric-val">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">HTML Bytes</div>
+          <div id="mBytes" class="metric-val">0</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/ast-static-site-gen">github.com/jmjlabs/ast-static-site-gen</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./teavm.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
